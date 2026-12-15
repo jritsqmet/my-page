@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pong clásico · Homenaje retro</title>
+    <title>Pong Retro Evolved · Edición Experta</title>
     <style>
         * {
             margin: 0;
@@ -12,59 +12,114 @@
         }
 
         body {
-            background: #0b0f1a;
+            background: #05070a;
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
             font-family: 'Courier New', Courier, monospace;
             padding: 16px;
+            overflow: hidden;
+        }
+
+        /* Efecto CRT (Scanlines y Viñeta) */
+        .crt-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                        radial-gradient(circle at center, transparent 60%, rgba(0,0,0,0.6) 100%);
+            background-size: 100% 4px, 100% 100%;
+            pointer-events: none;
+            z-index: 100;
+            animation: flicker 0.15s infinite;
+        }
+
+        @keyframes flicker {
+            0% { opacity: 0.97; }
+            50% { opacity: 1.0; }
+            100% { opacity: 0.98; }
         }
 
         .game-container {
-            background: #1a1f2e;
-            padding: 24px 24px 30px;
-            border-radius: 32px;
-            box-shadow: 0 20px 30px rgba(0, 0, 0, 0.8), inset 0 0 8px #3e4a66;
-            border: 2px solid #5f7a9c;
+            background: #111520;
+            padding: 24px;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), inset 0 0 15px rgba(62, 74, 102, 0.3);
+            border: 2px solid #3e4a66;
+            position: relative;
+            z-index: 10;
         }
 
         .header {
             display: flex;
             justify-content: space-between;
-            align-items: baseline;
-            margin-bottom: 12px;
-            color: #f0e68c;
-            text-shadow: 0 0 6px #b8860b;
-            letter-spacing: 2px;
+            align-items: center;
+            margin-bottom: 16px;
+            padding: 0 12px;
+        }
+
+        .title-block {
+            color: #00f3ff;
+            text-shadow: 0 0 8px #00f3ff80;
+            letter-spacing: 3px;
+            font-weight: 900;
+            font-size: 18px;
+        }
+
+        .level-indicator {
+            color: #f1c40f;
+            font-size: 16px;
             font-weight: bold;
-            padding: 0 8px;
+            text-shadow: 0 0 6px #f1c40f80;
+            letter-spacing: 1px;
+        }
+
+        .boss-warning {
+            color: #ff0055;
+            text-shadow: 0 0 10px #ff0055;
+            animation: pulse 0.5s infinite alternate;
+            display: none;
+        }
+
+        @keyframes pulse {
+            from { opacity: 0.6; transform: scale(1); }
+            to { opacity: 1; transform: scale(1.05); }
         }
 
         .scoreboard {
             display: flex;
             gap: 40px;
-            font-size: 32px;
-            background: #0a0c14;
-            padding: 8px 28px;
+            font-size: 36px;
+            background: #080a10;
+            padding: 10px 32px;
             border-radius: 60px;
-            border: 2px solid #7f8c8d;
-            box-shadow: inset 0 0 12px #2c3e50;
+            border: 2px solid #2c3e50;
+            box-shadow: inset 0 0 15px #000;
         }
 
         .score {
             color: #7ef9a0;
             font-family: 'Courier New', monospace;
-            font-weight: 800;
-            text-shadow: 0 0 10px #2ecc71;
+            font-weight: 900;
+            text-shadow: 0 0 12px #2ecc71;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .score.right {
+            color: #ff7675;
+            text-shadow: 0 0 12px #d63031;
         }
 
         canvas {
             display: block;
             margin: 0 auto;
-            border-radius: 16px;
+            border-radius: 12px;
             background: #0a0c14;
-            box-shadow: 0 0 0 4px #2c3e50, 0 0 0 8px #1a1f2e, 0 0 30px #0ff3;
+            box-shadow: 0 0 0 4px #1e2738, 0 0 0 8px #111520, 0 0 40px rgba(0, 243, 255, 0.1);
             cursor: none;
             width: 100%;
             height: auto;
@@ -72,107 +127,96 @@
         }
 
         .classic-talk {
-            margin-top: 22px;
+            margin-top: 24px;
             background: #0e121c;
-            border-left: 8px solid #f1c40f;
-            border-radius: 12px;
+            border-left: 6px solid #00f3ff;
+            border-radius: 8px;
             padding: 16px 20px;
-            color: #d5d8dc;
-            box-shadow: inset 0 0 10px #00000055, 0 6px 0 #0b0e14;
-            font-size: 15px;
-            line-height: 1.5;
+            color: #b2bec3;
+            box-shadow: inset 0 0 10px #00000055;
+            font-size: 14px;
+            line-height: 1.6;
             max-width: 800px;
         }
 
         .classic-talk h3 {
-            color: #f39c12;
-            font-size: 20px;
-            margin-bottom: 8px;
+            color: #00f3ff;
+            font-size: 18px;
+            margin-bottom: 10px;
             display: flex;
             align-items: center;
             gap: 10px;
-            text-shadow: 0 0 5px #e67e22;
+            text-shadow: 0 0 5px #00f3ff80;
             letter-spacing: 1px;
-        }
-
-        .classic-talk h3 span {
-            font-size: 26px;
-        }
-
-        .classic-talk p {
-            margin-bottom: 8px;
-            color: #bdc3c7;
         }
 
         .classic-talk .highlight {
             color: #f1c40f;
             font-weight: bold;
-            text-shadow: 0 0 4px #f1c40f80;
         }
 
         .controls {
             display: flex;
             justify-content: center;
-            gap: 32px;
-            margin-top: 18px;
-            color: #95a5a6;
-            font-size: 15px;
+            gap: 40px;
+            margin-top: 20px;
+            color: #636e72;
+            font-size: 14px;
             font-weight: bold;
         }
 
         .controls kbd {
-            background: #2c3e50;
-            padding: 6px 14px;
-            border-radius: 30px;
-            color: #ecf0f1;
-            border: 1px solid #7f8c8d;
-            box-shadow: 0 3px 0 #1a1f2e;
-            font-size: 16px;
+            background: #1e2738;
+            padding: 6px 12px;
+            border-radius: 6px;
+            color: #dfe6e9;
+            border: 1px solid #3e4a66;
+            box-shadow: 0 4px 0 #0b0f1a;
+            font-size: 15px;
             margin: 0 4px;
+            display: inline-block;
         }
 
         .footer {
             text-align: center;
             margin-top: 16px;
-            color: #566573;
-            font-size: 13px;
-        }
-
-        .footer a {
-            color: #f1c40f;
-            text-decoration: none;
-            border-bottom: 1px dotted #f1c40f;
+            color: #3e4a66;
+            font-size: 12px;
+            letter-spacing: 1px;
         }
     </style>
 </head>
 <body>
+
+<div class="crt-overlay"></div>
+
 <div class="game-container">
     <div class="header">
-        <div>🏓 PONG · 1972</div>
+        <div class="title-block">🕹️ PONG EVOLVED</div>
+        <div class="level-indicator" id="levelDisplay">NIVEL 1</div>
+        <div class="level-indicator boss-warning" id="bossWarning">⚠️ JEFE ⚠️</div>
         <div class="scoreboard">
             <span class="score" id="leftScore">0</span>
-            <span style="color:#7f8c8d;">:</span>
-            <span class="score" id="rightScore">0</span>
+            <span style="color:#3e4a66; font-weight:bold;">:</span>
+            <span class="score right" id="rightScore">0</span>
         </div>
     </div>
 
     <canvas id="gameCanvas" width="800" height="500"></canvas>
 
-    <!-- Sección que habla de clásicos -->
     <div class="classic-talk">
-        <h3><span>🕹️</span> Los clásicos que marcaron la infancia</h3>
-        <p><span class="highlight">Pong (1972)</span> fue el big bang de los videojuegos comerciales. Su simpleza (dos paletas, una pelota y puntos) conquistó bares y salones recreativos.</p>
-        <p><span class="highlight">Space Invaders (1978)</span> popularizó la invasión alienígena y el high score. <span class="highlight">Pac-Man (1980)</span> comió fantasmas y se volvió un icono cultural. <span class="highlight">Tetris (1984)</span> demostró que los bloques podían enganchar a millones.</p>
-        <p><span class="highlight">Super Mario Bros. (1985)</span> y <span class="highlight">Zelda (1986)</span> expandieron los mundos. <span class="highlight">Doom (1993)</span> y <span class="highlight">Street Fighter II (1991)</span> definieron géneros. Todos ellos nacieron con una idea simple y una ejecución perfecta.</p>
-        <p>Este pequeño homenaje usa el código de Pong para recordar que los clásicos nunca mueren. ¡Juega con las flechas o W/S!</p>
+        <h3><span>👾</span> Modo Arcade Desbloqueado</h3>
+        <p>Esta versión incluye <span class="highlight">física con inercia</span> para controles de precisión, <span class="highlight">sistema de partículas</span> y <span class="highlight">temblor de pantalla</span> al anotar.</p>
+        <p>Cada 3 puntos que anotes, subirás de nivel. En los <span class="highlight">Niveles 3, 6 y 9</span>, te enfrentarás a un <span class="highlight">JEFE</span>: la IA será más rápida, su paleta más grande y el color cambiará a rojo neón. ¡Sobrevive!</p>
     </div>
 
     <div class="controls">
-        <div><kbd>↑</kbd> <kbd>↓</kbd> o <kbd>W</kbd> <kbd>S</kbd> — Paleta izquierda</div>
-        <div><kbd>R</kbd> — REINICIAR</div>
+        <div><kbd>W</kbd> <kbd>S</kbd> o <kbd>↑</kbd> <kbd>↓</kbd> — Mover</div>
+        <div><kbd>R</kbd> — Reiniciar</div>
+        <div><kbd>P</kbd> — Pausa</div>
     </div>
     <div class="footer">
-        ⚡ Homenaje a los juegos clásicos · Pong jugable · Canvas HTML5
+        ⚡ DESARROLLADO CON CANVAS HTML5 · 60 FPS · RETRO AESTHETIC ⚡
     </div>
 </div>
 
@@ -182,7 +226,6 @@
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
 
-        // Dimensiones
         const CW = 800;
         const CH = 500;
         canvas.width = CW;
@@ -190,249 +233,349 @@
 
         // Paletas
         const PADDLE_WIDTH = 14;
-        const PADDLE_HEIGHT = 90;
-        const PADDLE_OFFSET = 30;          // distancia desde el borde
+        const BASE_PADDLE_HEIGHT = 90;
+        const PADDLE_OFFSET = 30;
 
         // Pelota
-        const BALL_RADIUS = 10;
-        const INITIAL_BALL_SPEED = 5.5;
-        const MAX_BALL_SPEED = 13;
+        const BALL_RADIUS = 9;
+        const INITIAL_BALL_SPEED = 6;
+        const MAX_BALL_SPEED = 14;
 
-        // Marcador
+        // Estado del juego
         let leftScore = 0;
         let rightScore = 0;
+        let level = 1;
+        let isBossLevel = false;
+        let gamePaused = false;
+        let resetRequested = false;
+        let rPressed = false;
+        let pPressed = false;
+
+        // Elementos DOM
         const leftScoreEl = document.getElementById('leftScore');
         const rightScoreEl = document.getElementById('rightScore');
+        const levelDisplay = document.getElementById('levelDisplay');
+        const bossWarning = document.getElementById('bossWarning');
 
-        // Paletas (posición vertical)
-        let leftPaddleY = (CH - PADDLE_HEIGHT) / 2;
-        let rightPaddleY = (CH - PADDLE_HEIGHT) / 2;
+        // Controles con inercia (Experto)
+        let playerVelocity = 0;
+        const ACCELERATION = 0.9;
+        const FRICTION = 0.82;
+        const MAX_PLAYER_SPEED = 9;
 
-        // Velocidad de las paletas
-        const PADDLE_SPEED = 7.2;
+        let leftPaddleY = (CH - BASE_PADDLE_HEIGHT) / 2;
+        let rightPaddleY = (CH - BASE_PADDLE_HEIGHT) / 2;
 
-        // Estados del teclado
         let keys = {
-            ArrowUp: false,
-            ArrowDown: false,
-            w: false,
-            s: false
+            ArrowUp: false, ArrowDown: false,
+            w: false, s: false, W: false, S: false
         };
 
-        // Pelota
         let ball = {
-            x: CW / 2,
-            y: CH / 2,
-            vx: INITIAL_BALL_SPEED * (Math.random() > 0.5 ? 1 : -1),
-            vy: (Math.random() * 2 - 1) * 3,
+            x: CW / 2, y: CH / 2,
+            vx: INITIAL_BALL_SPEED, vy: 0,
             speed: INITIAL_BALL_SPEED
         };
 
-        // Variables de control de juego
-        let gamePaused = false;
-        let resetRequested = false;
-
-        // Para evitar múltiples reinicios por pulsación
-        let rPressed = false;
+        // Sistema de Partículas y Efectos
+        let particles = [];
+        let floatingTexts = [];
+        let screenShake = 0;
 
         // ---------- FUNCIONES AUXILIARES ----------
+        function getRightPaddleHeight() {
+            return isBossLevel ? BASE_PADDLE_HEIGHT * 1.6 : BASE_PADDLE_HEIGHT;
+        }
+
+        function getRightPaddleSpeed() {
+            const baseSpeed = 6.5;
+            const levelMultiplier = 1 + (level * 0.08);
+            return isBossLevel ? baseSpeed * 1.4 * levelMultiplier : baseSpeed * levelMultiplier;
+        }
+
+        function updateLevel() {
+            level = Math.floor(leftScore / 3) + 1;
+            isBossLevel = (level % 3 === 0 && level > 0);
+            
+            levelDisplay.textContent = `NIVEL ${level}`;
+            
+            if (isBossLevel) {
+                bossWarning.style.display = 'block';
+                levelDisplay.style.color = '#ff0055';
+                addFloatingText(CW / 2, CH / 2 - 50, "¡JEFE NIVEL " + level + "!", "#ff0055", 120);
+            } else {
+                bossWarning.style.display = 'none';
+                levelDisplay.style.color = '#f1c40f';
+            }
+        }
+
         function resetBall(toLeft = false) {
             ball.x = CW / 2;
             ball.y = CH / 2;
-            // Dirección: si toLeft es true, la pelota va hacia la izquierda (para servir al jugador derecho)
             const dir = toLeft ? -1 : 1;
-            ball.vx = INITIAL_BALL_SPEED * dir * (Math.random() > 0.5 ? 1 : -1);
-            // Asegurar que vx no sea muy pequeño
-            if (Math.abs(ball.vx) < 3.5) ball.vx = INITIAL_BALL_SPEED * dir * 1.2;
-            ball.vy = (Math.random() * 2 - 1) * 3.5;
-            ball.speed = INITIAL_BALL_SPEED;
+            ball.speed = INITIAL_BALL_SPEED + (level * 0.3); // Más rápido cada nivel
+            if (ball.speed > MAX_BALL_SPEED) ball.speed = MAX_BALL_SPEED;
+            
+            ball.vx = ball.speed * dir;
+            ball.vy = (Math.random() * 2 - 1) * 4;
         }
 
         function resetGame() {
             leftScore = 0;
             rightScore = 0;
+            level = 1;
+            isBossLevel = false;
             leftScoreEl.textContent = '0';
             rightScoreEl.textContent = '0';
-            leftPaddleY = (CH - PADDLE_HEIGHT) / 2;
-            rightPaddleY = (CH - PADDLE_HEIGHT) / 2;
+            leftPaddleY = (CH - BASE_PADDLE_HEIGHT) / 2;
+            rightPaddleY = (CH - BASE_PADDLE_HEIGHT) / 2;
+            playerVelocity = 0;
+            particles = [];
+            floatingTexts = [];
+            screenShake = 0;
+            updateLevel();
             resetBall(false);
             gamePaused = false;
         }
 
-        // Aumentar velocidad de la pelota después de cada golpe (máximo MAX_BALL_SPEED)
-        function increaseBallSpeed() {
-            const newSpeed = Math.min(ball.speed * 1.06, MAX_BALL_SPEED);
-            if (newSpeed > ball.speed) {
-                const ratio = newSpeed / ball.speed;
-                ball.vx *= ratio;
-                ball.vy *= ratio;
-                ball.speed = newSpeed;
+        function spawnParticles(x, y, color, count = 20) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 12,
+                    vy: (Math.random() - 0.5) * 12,
+                    life: 1.0,
+                    decay: 0.02 + Math.random() * 0.03,
+                    color: color,
+                    size: 2 + Math.random() * 4
+                });
             }
         }
 
-        // ---------- MANEJO DE COLISIONES Y LÓGICA ----------
+        function addFloatingText(x, y, text, color, life = 60) {
+            floatingTexts.push({ x, y, text, color, life, maxLife: life, vy: -1.5 });
+        }
+
+        // ---------- LÓGICA DEL JUEGO ----------
         function updateGame() {
-            // --- Movimiento paleta izquierda (jugador) ---
-            if (keys.ArrowUp || keys.w) {
-                leftPaddleY = Math.max(0, leftPaddleY - PADDLE_SPEED);
-            }
-            if (keys.ArrowDown || keys.s) {
-                leftPaddleY = Math.min(CH - PADDLE_HEIGHT, leftPaddleY + PADDLE_SPEED);
-            }
+            if (gamePaused) return;
 
-            // --- Movimiento paleta derecha (IA simple) ---
-            // La IA sigue la pelota con un pequeño retardo (movimiento constante)
-            const paddleCenter = rightPaddleY + PADDLE_HEIGHT / 2;
-            const ballCenterY = ball.y;
-            const diff = ballCenterY - paddleCenter;
+            // 1. Movimiento del jugador con inercia (Sensación premium)
+            if (keys.ArrowUp || keys.w || keys.W) {
+                playerVelocity -= ACCELERATION;
+            }
+            if (keys.ArrowDown || keys.s || keys.S) {
+                playerVelocity += ACCELERATION;
+            }
+            
+            playerVelocity *= FRICTION;
+            
+            // Limitar velocidad máxima
+            if (playerVelocity > MAX_PLAYER_SPEED) playerVelocity = MAX_PLAYER_SPEED;
+            if (playerVelocity < -MAX_PLAYER_SPEED) playerVelocity = -MAX_PLAYER_SPEED;
+            
+            leftPaddleY += playerVelocity;
+            leftPaddleY = Math.max(0, Math.min(CH - BASE_PADDLE_HEIGHT, leftPaddleY));
 
-            // La IA se mueve solo si la pelota está en la mitad derecha o se acerca
-            if (ball.x > CW * 0.4) {
-                if (Math.abs(diff) > 8) {
+            // 2. Movimiento de la IA (con predicción y comportamiento de jefe)
+            const rHeight = getRightPaddleHeight();
+            const rSpeed = getRightPaddleSpeed();
+            const paddleCenter = rightPaddleY + rHeight / 2;
+            const diff = ball.y - paddleCenter;
+
+            if (ball.x > CW * 0.3) { // Solo reacciona cuando la pelota se acerca
+                if (Math.abs(diff) > 10) {
                     if (diff > 0) {
-                        rightPaddleY = Math.min(CH - PADDLE_HEIGHT, rightPaddleY + PADDLE_SPEED * 0.82);
+                        rightPaddleY = Math.min(CH - rHeight, rightPaddleY + rSpeed);
                     } else {
-                        rightPaddleY = Math.max(0, rightPaddleY - PADDLE_SPEED * 0.82);
+                        rightPaddleY = Math.max(0, rightPaddleY - rSpeed);
                     }
                 }
             } else {
-                // Vuelve lentamente al centro
-                const centerTarget = (CH - PADDLE_HEIGHT) / 2;
+                // Vuelve al centro suavemente
+                const centerTarget = (CH - rHeight) / 2;
                 if (Math.abs(rightPaddleY - centerTarget) > 2) {
-                    if (rightPaddleY < centerTarget) {
-                        rightPaddleY = Math.min(centerTarget, rightPaddleY + PADDLE_SPEED * 0.5);
-                    } else {
-                        rightPaddleY = Math.max(centerTarget, rightPaddleY - PADDLE_SPEED * 0.5);
-                    }
+                    rightPaddleY += (centerTarget - rightPaddleY) * 0.05;
                 }
             }
 
-            // Limitar posición
-            rightPaddleY = Math.max(0, Math.min(CH - PADDLE_HEIGHT, rightPaddleY));
+            // 3. Movimiento de la pelota
+            ball.x += ball.vx;
+            ball.y += ball.vy;
 
-            // --- Movimiento de la pelota ---
-            if (!gamePaused) {
-                ball.x += ball.vx;
-                ball.y += ball.vy;
+            // Rebote paredes superior/inferior
+            if (ball.y - BALL_RADIUS <= 0) {
+                ball.y = BALL_RADIUS;
+                ball.vy *= -1;
+                spawnParticles(ball.x, ball.y, '#00f3ff', 5);
+            } else if (ball.y + BALL_RADIUS >= CH) {
+                ball.y = CH - BALL_RADIUS;
+                ball.vy *= -1;
+                spawnParticles(ball.x, ball.y, '#00f3ff', 5);
+            }
 
-                // Rebote en pared superior e inferior
-                if (ball.y - BALL_RADIUS <= 0) {
-                    ball.y = BALL_RADIUS;
-                    ball.vy *= -1;
-                } else if (ball.y + BALL_RADIUS >= CH) {
-                    ball.y = CH - BALL_RADIUS;
-                    ball.vy *= -1;
-                }
-
-                // --- Colisión con paleta izquierda ---
-                const leftPaddleRight = PADDLE_OFFSET + PADDLE_WIDTH;
-                const leftPaddleTop = leftPaddleY;
-                const leftPaddleBottom = leftPaddleY + PADDLE_HEIGHT;
-
-                if (ball.vx < 0 && ball.x - BALL_RADIUS <= leftPaddleRight && ball.x + BALL_RADIUS >= PADDLE_OFFSET) {
-                    // Verificar rango vertical
-                    if (ball.y + BALL_RADIUS >= leftPaddleTop && ball.y - BALL_RADIUS <= leftPaddleBottom) {
-                        // Colisión: recolocar y rebotar
-                        ball.x = leftPaddleRight + BALL_RADIUS;
-                        // Cambiar dirección X y ajustar ángulo según posición de impacto
-                        const impactY = ball.y - (leftPaddleY + PADDLE_HEIGHT / 2);
-                        const normalized = Math.max(-1, Math.min(1, impactY / (PADDLE_HEIGHT / 2)));
-                        const angle = normalized * 0.8; // ángulo máximo ~45 grados
-                        const speed = Math.sqrt(ball.vx * ball.vx + ball.vy * ball.vy);
-                        const newVx = speed * Math.cos(angle);
-                        const newVy = speed * Math.sin(angle);
-                        ball.vx = Math.abs(newVx); // siempre hacia la derecha
-                        ball.vy = newVy;
-                        increaseBallSpeed();
-                    }
-                }
-
-                // --- Colisión con paleta derecha (IA) ---
-                const rightPaddleLeft = CW - PADDLE_OFFSET - PADDLE_WIDTH;
-                const rightPaddleTop = rightPaddleY;
-                const rightPaddleBottom = rightPaddleY + PADDLE_HEIGHT;
-
-                if (ball.vx > 0 && ball.x + BALL_RADIUS >= rightPaddleLeft && ball.x - BALL_RADIUS <= CW - PADDLE_OFFSET) {
-                    if (ball.y + BALL_RADIUS >= rightPaddleTop && ball.y - BALL_RADIUS <= rightPaddleBottom) {
-                        ball.x = rightPaddleLeft - BALL_RADIUS;
-                        const impactY = ball.y - (rightPaddleY + PADDLE_HEIGHT / 2);
-                        const normalized = Math.max(-1, Math.min(1, impactY / (PADDLE_HEIGHT / 2)));
-                        const angle = normalized * 0.8;
-                        const speed = Math.sqrt(ball.vx * ball.vx + ball.vy * ball.vy);
-                        const newVx = speed * Math.cos(angle);
-                        const newVy = speed * Math.sin(angle);
-                        ball.vx = -Math.abs(newVx); // siempre hacia la izquierda
-                        ball.vy = newVy;
-                        increaseBallSpeed();
-                    }
-                }
-
-                // --- Puntos (cuando la pelota sale de los límites) ---
-                if (ball.x - BALL_RADIUS > CW) {
-                    // Punto para el jugador izquierdo
-                    leftScore++;
-                    leftScoreEl.textContent = leftScore;
-                    resetBall(true);  // la pelota va hacia la izquierda (sirve para el jugador derecho)
-                } else if (ball.x + BALL_RADIUS < 0) {
-                    // Punto para el jugador derecho
-                    rightScore++;
-                    rightScoreEl.textContent = rightScore;
-                    resetBall(false); // la pelota va hacia la derecha
+            // 4. Colisiones con paletas
+            // Izquierda
+            const leftPaddleRight = PADDLE_OFFSET + PADDLE_WIDTH;
+            if (ball.vx < 0 && ball.x - BALL_RADIUS <= leftPaddleRight && ball.x + BALL_RADIUS >= PADDLE_OFFSET) {
+                if (ball.y >= leftPaddleY && ball.y <= leftPaddleY + BASE_PADDLE_HEIGHT) {
+                    ball.x = leftPaddleRight + BALL_RADIUS;
+                    const impactY = ball.y - (leftPaddleY + BASE_PADDLE_HEIGHT / 2);
+                    const normalized = Math.max(-1, Math.min(1, impactY / (BASE_PADDLE_HEIGHT / 2)));
+                    const angle = normalized * 0.9;
+                    const speed = Math.min(Math.sqrt(ball.vx*ball.vx + ball.vy*ball.vy) * 1.05, MAX_BALL_SPEED);
+                    
+                    ball.vx = speed * Math.cos(angle);
+                    ball.vy = speed * Math.sin(angle);
+                    spawnParticles(ball.x, ball.y, '#7ef9a0', 8);
                 }
             }
+
+            // Derecha (IA)
+            const rightPaddleLeft = CW - PADDLE_OFFSET - PADDLE_WIDTH;
+            if (ball.vx > 0 && ball.x + BALL_RADIUS >= rightPaddleLeft && ball.x - BALL_RADIUS <= CW - PADDLE_OFFSET) {
+                if (ball.y >= rightPaddleY && ball.y <= rightPaddleY + rHeight) {
+                    ball.x = rightPaddleLeft - BALL_RADIUS;
+                    const impactY = ball.y - (rightPaddleY + rHeight / 2);
+                    const normalized = Math.max(-1, Math.min(1, impactY / (rHeight / 2)));
+                    const angle = normalized * 0.9;
+                    const speed = Math.min(Math.sqrt(ball.vx*ball.vx + ball.vy*ball.vy) * 1.05, MAX_BALL_SPEED);
+                    
+                    ball.vx = -speed * Math.cos(angle);
+                    ball.vy = speed * Math.sin(angle);
+                    spawnParticles(ball.x, ball.y, isBossLevel ? '#ff0055' : '#ff7675', 8);
+                }
+            }
+
+            // 5. Puntuación y Efectos
+            if (ball.x - BALL_RADIUS > CW) {
+                leftScore++;
+                leftScoreEl.textContent = leftScore;
+                screenShake = 15;
+                spawnParticles(CW, ball.y, '#7ef9a0', 30);
+                addFloatingText(CW - 100, ball.y, "+1 JUGADOR", "#7ef9a0");
+                updateLevel();
+                resetBall(true);
+            } else if (ball.x + BALL_RADIUS < 0) {
+                rightScore++;
+                rightScoreEl.textContent = rightScore;
+                screenShake = 15;
+                spawnParticles(0, ball.y, '#ff7675', 30);
+                addFloatingText(100, ball.y, "+1 CPU", "#ff7675");
+                resetBall(false);
+            }
+
+            // 6. Actualizar partículas
+            for (let i = particles.length - 1; i >= 0; i--) {
+                let p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= p.decay;
+                p.vx *= 0.95;
+                p.vy *= 0.95;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+
+            // 7. Actualizar textos flotantes
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                let t = floatingTexts[i];
+                t.y += t.vy;
+                t.life--;
+                if (t.life <= 0) floatingTexts.splice(i, 1);
+            }
+
+            // 8. Reducir screen shake
+            if (screenShake > 0) screenShake *= 0.85;
+            if (screenShake < 0.5) screenShake = 0;
         }
 
         // ---------- DIBUJO ----------
         function draw() {
-            ctx.clearRect(0, 0, CW, CH);
-
-            // Fondo estilo retro (cuadrícula sutil)
-            ctx.fillStyle = '#0a0c14';
+            // Limpiar con efecto de arrastre sutil (motion blur retro)
+            ctx.fillStyle = 'rgba(10, 12, 20, 0.4)';
             ctx.fillRect(0, 0, CW, CH);
 
-            // Línea central discontinua
+            // Aplicar Screen Shake
+            ctx.save();
+            if (screenShake > 0) {
+                const dx = (Math.random() - 0.5) * screenShake;
+                const dy = (Math.random() - 0.5) * screenShake;
+                ctx.translate(dx, dy);
+            }
+
+            // Línea central
             ctx.beginPath();
-            ctx.strokeStyle = '#2e4053';
+            ctx.strokeStyle = isBossLevel ? '#ff005540' : '#2e4053';
             ctx.lineWidth = 4;
             ctx.setLineDash([15, 20]);
             ctx.moveTo(CW / 2, 0);
             ctx.lineTo(CW / 2, CH);
             ctx.stroke();
-            ctx.setLineDash([]); // reset
+            ctx.setLineDash([]);
+
+            // Partículas
+            particles.forEach(p => {
+                ctx.globalAlpha = p.life;
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x, p.y, p.size, p.size);
+            });
+            ctx.globalAlpha = 1.0;
 
             // Paletas
-            ctx.shadowColor = '#00ffff';
-            ctx.shadowBlur = 18;
+            // Izquierda (Jugador)
+            ctx.shadowColor = '#7ef9a0';
+            ctx.shadowBlur = 20;
             ctx.fillStyle = '#ecf0f1';
-            // Paleta izquierda
-            ctx.fillRect(PADDLE_OFFSET, leftPaddleY, PADDLE_WIDTH, PADDLE_HEIGHT);
-            // Paleta derecha
-            ctx.fillRect(CW - PADDLE_OFFSET - PADDLE_WIDTH, rightPaddleY, PADDLE_WIDTH, PADDLE_HEIGHT);
+            ctx.fillRect(PADDLE_OFFSET, leftPaddleY, PADDLE_WIDTH, BASE_PADDLE_HEIGHT);
+
+            // Derecha (IA / Jefe)
+            const rHeight = getRightPaddleHeight();
+            ctx.shadowColor = isBossLevel ? '#ff0055' : '#ff7675';
+            ctx.shadowBlur = isBossLevel ? 30 : 20;
+            ctx.fillStyle = isBossLevel ? '#ff0055' : '#ecf0f1';
+            ctx.fillRect(CW - PADDLE_OFFSET - PADDLE_WIDTH, rightPaddleY, PADDLE_WIDTH, rHeight);
 
             // Pelota
             ctx.shadowColor = '#f1c40f';
-            ctx.shadowBlur = 24;
+            ctx.shadowBlur = 25;
             ctx.beginPath();
             ctx.arc(ball.x, ball.y, BALL_RADIUS, 0, Math.PI * 2);
-            ctx.fillStyle = '#f7dc6f';
+            ctx.fillStyle = '#ffffff';
             ctx.fill();
-            ctx.shadowBlur = 10;
 
-            // Texto decorativo "PONG" tenue
-            ctx.font = 'bold 48px "Courier New", monospace';
-            ctx.fillStyle = '#ffffff08';
+            // Textos flotantes
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText('PONG', CW / 2, CH / 2 - 40);
-
-            // Reset de sombras para el resto
+            ctx.font = 'bold 24px "Courier New", monospace';
+            floatingTexts.forEach(t => {
+                ctx.globalAlpha = t.life / t.maxLife;
+                ctx.fillStyle = t.color;
+                ctx.shadowColor = t.color;
+                ctx.shadowBlur = 10;
+                ctx.fillText(t.text, t.x, t.y);
+            });
+            ctx.globalAlpha = 1.0;
             ctx.shadowBlur = 0;
-            ctx.shadowColor = 'transparent';
+
+            // Mensaje de Pausa
+            if (gamePaused) {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                ctx.fillRect(0, 0, CW, CH);
+                ctx.font = 'bold 48px "Courier New", monospace';
+                ctx.fillStyle = '#00f3ff';
+                ctx.textAlign = 'center';
+                ctx.fillText('PAUSA', CW / 2, CH / 2);
+                ctx.font = '20px "Courier New", monospace';
+                ctx.fillStyle = '#b2bec3';
+                ctx.fillText('Presiona P para continuar', CW / 2, CH / 2 + 40);
+            }
+
+            ctx.restore();
         }
 
         // ---------- BUCLE PRINCIPAL ----------
         function gameLoop() {
-            // Si se solicita reinicio con R
             if (resetRequested) {
                 resetGame();
                 resetRequested = false;
@@ -447,56 +590,43 @@
         // ---------- EVENTOS DE TECLADO ----------
         function handleKeyDown(e) {
             const key = e.key;
-
-            // Evitar que las flechas hagan scroll
-            if (key === 'ArrowUp' || key === 'ArrowDown' || key === 'r' || key === 'R' ||
-                key === 'w' || key === 'W' || key === 's' || key === 'S') {
+            if (['ArrowUp', 'ArrowDown', 'w', 'W', 's', 'S', 'r', 'R', 'p', 'P'].includes(key)) {
                 e.preventDefault();
             }
 
-            // Teclas de movimiento
             if (key === 'ArrowUp') keys.ArrowUp = true;
             if (key === 'ArrowDown') keys.ArrowDown = true;
             if (key === 'w' || key === 'W') keys.w = true;
             if (key === 's' || key === 'S') keys.s = true;
 
-            // Reinicio con R (solo una vez por pulsación)
             if ((key === 'r' || key === 'R') && !rPressed) {
                 rPressed = true;
                 resetRequested = true;
+            }
+
+            if ((key === 'p' || key === 'P') && !pPressed) {
+                pPressed = true;
+                gamePaused = !gamePaused;
             }
         }
 
         function handleKeyUp(e) {
             const key = e.key;
-            if (key === 'ArrowUp' || key === 'ArrowDown' || key === 'r' || key === 'R' ||
-                key === 'w' || key === 'W' || key === 's' || key === 'S') {
-                e.preventDefault();
-            }
-
             if (key === 'ArrowUp') keys.ArrowUp = false;
             if (key === 'ArrowDown') keys.ArrowDown = false;
             if (key === 'w' || key === 'W') keys.w = false;
             if (key === 's' || key === 'S') keys.s = false;
-
-            if (key === 'r' || key === 'R') {
-                rPressed = false;
-            }
+            if (key === 'r' || key === 'R') rPressed = false;
+            if (key === 'p' || key === 'P') pPressed = false;
         }
 
-        // Prevenir scroll al mantener pulsado
         window.addEventListener('keydown', handleKeyDown);
         window.addEventListener('keyup', handleKeyUp);
-
-        // Evitar menú contextual al hacer clic derecho (opcional)
         canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
         // ---------- INICIO ----------
-        // Ajustar estado inicial de la pelota para que no empiece con ángulo casi horizontal
-        ball.vy = (Math.random() * 2 - 1) * 3.2;
-        if (Math.abs(ball.vy) < 0.8) ball.vy = 2.4;
-
-        // Iniciar bucle
+        resetBall(false);
+        updateLevel();
         gameLoop();
     })();
 </script>
